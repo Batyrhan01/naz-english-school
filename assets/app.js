@@ -15,6 +15,38 @@
     });
   }
 
+  // появление блоков при прокрутке
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if ('IntersectionObserver' in window && !still) {
+    var items = document.querySelectorAll('.sec h2, .sec .lead, .sec .photo, .card, .opt, .result, .contacts a, .sec form, .sec--brand .btn-row, .hero--page h1, .hero--page .hero__lead, .prices li, .sec table');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          var t = en.target;
+          t.classList.add('in'); io.unobserve(t);
+          // после появления возвращаем обычные стили, чтобы наведение работало без задержки
+          setTimeout(function () { t.classList.remove('rv', 'in'); t.style.removeProperty('--d'); }, 1200);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    items.forEach(function (el) {
+      var sib = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+      el.style.setProperty('--d', Math.min(sib, 5) * 70 + 'ms');
+      el.classList.add('rv');
+      io.observe(el);
+    });
+    document.documentElement.classList.add('has-rv');
+    // сдвиг голубого пятна за фото на первом экране
+    var art = document.querySelector('.hero__art');
+    if (art) {
+      var ticking = false;
+      window.addEventListener('scroll', function () {
+        if (ticking) return; ticking = true;
+        requestAnimationFrame(function () { art.style.setProperty('--py', Math.min(window.scrollY, 600) * 0.06 + 'px'); ticking = false; });
+      }, { passive: true });
+    }
+  }
+
   // подбор курса
   var picker = document.querySelector('[data-picker]');
   if (picker) {
